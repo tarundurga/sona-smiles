@@ -1,0 +1,71 @@
+{
+  "start": "c1",
+  "chapters": {
+    "c1": {
+      "n": 1,
+      "title": "The lion who couldn’t roar",
+      "grid": [3, 2],
+      "image": "images/c1.png",
+      "caption": "Long ago, on the wide plain, Lion was king. Every morning his roar woke the whole land. But Lion loved sweet sugarcane, and he never cleaned his teeth.",
+      "payoff": "One morning Lion opened his mouth to roar… and only a squeak came out. His tooth hurt too much.\n\nKalulu the hare, the cleverest animal on the plain, hopped up. “I will find you a cure,” he said, “if you promise to listen.”",
+      "youtube": "",
+      "question": "Who should Kalulu ask for help?",
+      "choices": [
+        {"label": "Old Elephant, who remembers everything", "next": "c2a"},
+        {"label": "Crocodile, who has the most teeth on the river", "next": "c2b"}
+      ]
+    },
+    "c2a": {
+      "n": 2,
+      "title": "Elephant’s long memory",
+      "grid": [4, 3],
+      "image": "images/c2a.png",
+      "caption": "Old Elephant smoothed the sand with her trunk and pressed in a grid of dots. Then she began to draw one long line.",
+      "payoff": "Round and round every dot went the line, and she never lifted her trunk. “My grandmother drew this for me,” she said. “The line never skips a dot.”\n\n“Clean your teeth the same way, Lion. Round and round, every single tooth, and never skip one.”",
+      "youtube": "",
+      "question": "When should Lion clean his teeth?",
+      "choices": [
+        {"label": "Morning and night, every day", "next": "c3"},
+        {"label": "Only when it hurts", "next": "c3x"}
+      ]
+    },
+    "c2b": {
+      "n": 2,
+      "title": "Crocodile’s shining grin",
+      "grid": [4, 3],
+      "image": "images/c2b.png",
+      "caption": "Crocodile lay by the river, smiling the biggest, whitest smile on the plain. “How do you keep so many teeth so strong?” asked Kalulu.",
+      "payoff": "Crocodile laughed. “Every morning and every night I clean them, one by one, from the front to the very back.”\n\nHe drew a line in the wet sand, looping round each pebble. “Like this. Miss one, and that’s where the trouble starts.”",
+      "youtube": "",
+      "question": "When should Lion clean his teeth?",
+      "choices": [
+        {"label": "Morning and night, every day", "next": "c3"},
+        {"label": "Only when it hurts", "next": "c3x"}
+      ]
+    },
+    "c3x": {
+      "n": 3,
+      "title": "The ache comes back",
+      "grid": [5, 3],
+      "image": "images/c3x.png",
+      "caption": "Lion cleaned his teeth once, and his tooth felt better. So he stopped.",
+      "payoff": "Three days later the ache came back, worse than before. This time not even a squeak came out.\n\nKalulu shook his long ears. “A line with gaps is no line at all, Lion. Morning and night. Every day.”",
+      "youtube": "",
+      "question": "Shall Lion try again?",
+      "choices": [
+        {"label": "Yes, morning and night this time", "next": "c3"}
+      ]
+    },
+    "c3": {
+      "n": 4,
+      "title": "The roar returns",
+      "grid": [5, 4],
+      "image": "images/c3.png",
+      "caption": "So Lion cleaned his teeth every morning and every night, round and round, never skipping one.",
+      "payoff": "On the seventh morning he climbed the tallest rock, opened his mouth… and ROARED. The whole plain cheered.\n\nAnd Kalulu? He just smiled his clever little smile. “The best cures,” he said, “are the ones you do every day.”",
+      "youtube": "",
+      "question": "",
+      "choices": []
+    }
+  }
+}

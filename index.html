@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sona Smiles</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, playful, told by an elder at bedtime. IDEA: a patch of smoothed sand where the storyteller marks dots and draws one unbroken line.
+   PICTURE: the lusona itself, large, traced by the family's finger. COLOUR: sand field, deep earth ink, one Flodent blue for the traced line.
+   TYPE: Sora throughout. LAYOUT: one phone-width column, chapter > brush > trace > choose, a progress row of sand dots on top. */
+:root{color-scheme:light dark;--bg:light-dark(#ead6ad,#1c150e);--sand:light-dark(#f4e6c8,#2a2016);--ink:light-dark(#2b1d12,#f3e5c8);--soft:light-dark(#6b5238,#c9b38c);--line:light-dark(#c9ab76,#5a4630);--blue:light-dark(#1559c7,#6fa8ff);--on:light-dark(#fff,#0d1a33)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Sora,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-weight:700;line-height:1.1;text-wrap:balance;margin:0}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{max-width:520px;margin:0 auto;padding:20px 16px 40px;min-height:100vh;display:flex;flex-direction:column;gap:18px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-weight:700;font-size:18px}.brand small{display:block;font-weight:400;font-size:13px;color:var(--soft)}
+.trail{display:flex;gap:8px}.trail i{width:12px;height:12px;border-radius:50%;background:var(--line)}.trail i.done{background:var(--ink)}.trail i.now{background:var(--blue)}
+.card{background:var(--sand);border-radius:22px;padding:22px 20px;box-shadow:0 1px 0 var(--line),0 12px 30px -18px rgba(43,29,18,.5)}
+.kicker{font-size:14px;color:var(--soft);margin:0 0 6px}
+h1{font-size:clamp(28px,7vw,40px)}h2{font-size:24px}
+.story p{margin:12px 0 0}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border:0;border-radius:999px;background:var(--blue);color:var(--on);font-weight:600;font-size:17px;padding:12px 20px;text-decoration:none}
+.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 160px}
+.note{font-size:13px;color:var(--soft);margin:8px 0 0}
+</style>
+<main class="app">
+  <header class="top">
+    <div class="brand">Sona Smiles<small>A Flodent family story</small></div>
+    <div class="trail" id="trail" aria-label="Story progress"></div>
+  </header>
+  <section id="screen" aria-live="polite"></section>
+  <p class="note">Demo: the live version runs in Portuguese, from WhatsApp, with recorded narration.</p>
+</main>
+
+<style>
+.timer{display:grid;place-items:center;margin:18px auto 6px;width:220px;height:220px;position:relative}
+.timer svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.timer b{font-size:46px;font-weight:700;font-variant-numeric:tabular-nums}
+.timer span{position:absolute;bottom:52px;font-size:14px;color:var(--soft)}
+.fig{position:relative;width:100%;aspect-ratio:var(--ar,4/3);background:radial-gradient(ellipse at 50% 40%,var(--bg),var(--sand));border-radius:18px;touch-action:none;margin-top:14px}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.meter{height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:12px}.meter i{display:block;height:100%;width:0;background:var(--blue);transition:width .15s}
+.choice{display:block;text-align:left;width:100%;border:2px solid var(--line);background:transparent;color:var(--ink);border-radius:18px;padding:14px 16px;margin-top:12px;min-height:56px}
+.choice:hover{border-color:var(--blue)}
+.choice small{display:block;color:var(--soft);font-size:13px}
+.bar{height:8px;border-radius:6px;background:var(--line);margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ink)}
+.chart{display:grid;grid-template-columns:auto repeat(7,minmax(0,1fr));gap:6px;align-items:center;margin-top:14px;font-size:13px}
+.chart button{aspect-ratio:1;border-radius:50%;border:2px solid var(--line);background:transparent;min-height:32px}
+.chart button.on{background:var(--blue);border-color:var(--blue)}
+.video{position:relative;aspect-ratio:9/16;max-height:62vh;margin:14px auto 0;border-radius:16px;overflow:hidden;background:#000}.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.video.ph{display:grid;place-items:center;background:var(--bg);border:2px dashed var(--line);text-align:center;padding:16px}
+.code{font-size:30px;font-weight:700;letter-spacing:2px;text-align:center;padding:16px;border:2px dashed var(--ink);border-radius:16px;margin-top:14px}
+</style>
+
+<script>
+{
+const Q=new URLSearchParams(location.search);
+const BOT=(Q.get('bot')||'').replace(/[^A-Za-z0-9_]/g,'');
+let CH={},cid='c1',c=null,step='intro',timerId=null,ro=null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+function stopAll(){clearInterval(timerId);timerId=null;try{speechSynthesis.cancel()}catch(e){}if(ro){ro.disconnect();ro=null}}
+function trail(){const order=['intro','brush','trace','watch'],k=order.indexOf(step);$('trail').innerHTML=order.map((s,i)=>`<i class="${i<k?'done':i===k?'now':''}"></i>`).join('')}
+function go(s){step=s;render();window.scrollTo({top:0})}
+function backLink(){return BOT?`https://t.me/${BOT}?start=done_${cid}`:''}
+function render(){stopAll();trail();const el=$('screen');
+  if(step==='intro'){
+    el.innerHTML=`<div class="card story"><p class="kicker">Chapter ${c.n}</p><h1>${esc(c.title)}</h1><p>${esc(c.caption)}</p></div>
+    <button class="btn" id="b1">Brush while Grandpa tells it</button>
+    <p class="note">Two minutes of brushing, then trace Grandpa’s Sona drawing to see what happens next. Grab the Flodent, everyone.</p>`;
+    $('b1').onclick=()=>go('brush');
+  } else if(step==='brush'){
+    el.innerHTML=`<div class="card"><p class="kicker">Chapter ${c.n} · Brush along</p><h2>Brush every tooth while you listen</h2>
+    <div class="timer"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="var(--line)" stroke-width="7"/><circle id="ring" cx="50" cy="50" r="44" fill="none" stroke="var(--blue)" stroke-width="7" stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="0"/></svg><b id="clock">2:00</b><span id="tip">Front teeth</span></div></div>
+    <div class="row"><button class="btn ghost" id="skip">Skip (demo)</button></div>`;
+    const tips=['Front teeth','Top left','Top right','Bottom left','Bottom right','Back teeth','Tongue too'];let t=120;
+    timerId=setInterval(()=>{t--;$('clock').textContent=`${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`;$('ring').setAttribute('stroke-dashoffset',String(276.5*(1-t/120)));$('tip').textContent=tips[Math.min(6,Math.floor((120-t)/18))];if(t<=0)go('trace')},1000);
+    try{const u=new SpeechSynthesisUtterance(c.title+'. '+c.caption);u.rate=.9;speechSynthesis.speak(u)}catch(e){}
+    $('skip').onclick=()=>go('trace');
+  } else if(step==='trace'){
+    const [m,n]=c.grid;
+    el.innerHTML=`<div class="card"><p class="kicker">Chapter ${c.n} · Grandpa’s lusona</p><h2>Trace the line without lifting your finger</h2>
+    <p class="note" style="font-size:15px">A lusona never skips a dot. Your brush never skips a tooth.</p>
+    <div class="fig" id="fig" style="--ar:${m+1}/${n+1}"><canvas id="cv"></canvas></div>
+    <div class="meter"><i id="meter"></i></div><p class="note" id="pc">Start at the blue dot.</p></div>`;
+    sona(m,n);
+  } else {
+    const vid=(c.youtube||'').replace(/[^A-Za-z0-9_-]/g,'');
+    const media=vid?`<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/${vid}?rel=0&playsinline=1" title="Chapter ${c.n} video" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>`
+      :`<div class="video ph"><p><b>Chapter ${c.n} video plays here</b><br>Placeholder until the YouTube video is ready.</p></div>`;
+    const back=backLink();
+    el.innerHTML=`<div class="card"><p class="kicker">Chapter ${c.n} · Line complete</p><h2>Well done. Here’s what happened next</h2>${media}</div>
+    ${back?`<a class="btn" href="${back}">Back to chat to choose what’s next</a>`:`<p class="note">Opened outside the chat. In the demo this button returns the family to Telegram.</p>`}`;
+  }
+}
+const ERR=t=>{$('screen').innerHTML=`<div class="card"><h2>Sona Smiles</h2><p>${esc(t)}</p></div>`};
+/* Sona: a mirror curve, the path of a ball bouncing inside a 2m x 2n box. With m and n sharing no factor it is one unbroken line round every dot. */
+function sonaPath(m,n){const W=2*m,H=2*n;let x=1,y=0,dx=1,dy=1;const p=[[x,y]];
+  for(let k=0;k<4*W*H;k++){x+=dx;y+=dy;p.push([x,y]);if(x<=0||x>=W)dx=-dx;if(y<=0||y>=H)dy=-dy;if(x===1&&y===0&&dx===1&&dy===1)break}return p}
+function sona(m,n){const cv=$('cv'),ctx=cv.getContext('2d'),raw=sonaPath(m,n);let pts=[],idx=0,done=false,drawing=false;
+  const probe=document.createElement('i');probe.style.display='none';document.body.appendChild(probe);
+  const css=k=>{probe.style.color=`var(${k})`;return getComputedStyle(probe).color||'#000'};
+  const build=()=>{const r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;cv.width=r.width*dpr;cv.height=r.height*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+    const s=Math.min(r.width/(2*m+2),r.height/(2*n+2)),ox=(r.width-2*m*s)/2,oy=(r.height-2*n*s)/2,P=([a,b])=>[ox+a*s,oy+b*s];
+    pts=[];for(let i=0;i<raw.length-1;i++){const a=P(raw[i]),b=P(raw[i+1]),c=P(raw[(i+2)%(raw.length-1)]||raw[1]);
+      const m1=[(a[0]+b[0])/2,(a[1]+b[1])/2],m2=[(b[0]+c[0])/2,(b[1]+c[1])/2];
+      for(let t=0;t<1;t+=.08){const u=1-t;pts.push([u*u*m1[0]+2*u*t*b[0]+t*t*m2[0],u*u*m1[1]+2*u*t*b[1]+t*t*m2[1]])}}
+    pts.push(pts[0]);paint(s,P)};
+  const paint=(s,P)=>{const r=cv.getBoundingClientRect();ctx.clearRect(0,0,r.width,r.height);
+    ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=css('--line');ctx.lineWidth=Math.max(3,s*.12);ctx.setLineDash([2,s*.22]);stroke(0,pts.length-1);ctx.setLineDash([]);
+    ctx.fillStyle=css('--ink');for(let i=0;i<m;i++)for(let j=0;j<n;j++){const[a,b]=P([2*i+1,2*j+1]);ctx.beginPath();ctx.arc(a,b,Math.max(4,s*.12),0,7);ctx.fill()}
+    ctx.strokeStyle=css('--blue');ctx.lineWidth=Math.max(5,s*.2);if(idx>0)stroke(0,idx);
+    const h=pts[idx];ctx.fillStyle=css('--blue');ctx.beginPath();ctx.arc(h[0],h[1],Math.max(9,s*.3),0,7);ctx.fill();
+    $('meter').style.width=Math.round(100*idx/(pts.length-1))+'%'};
+  const stroke=(a,b)=>{ctx.beginPath();ctx.moveTo(...pts[a]);for(let i=a+1;i<=b;i++)ctx.lineTo(...pts[i]);ctx.stroke()};
+  let last=null;
+  const move=e=>{if(!drawing||done)return;const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,tol=Math.max(26,r.width/14);
+    let best=-1,bd=tol*tol;for(let i=idx;i<Math.min(pts.length,idx+30);i++){const d=(pts[i][0]-x)**2+(pts[i][1]-y)**2;if(d<bd){bd=d;best=i}}
+    if(best>idx){idx=best;redraw();if(idx>=pts.length-2){done=true;$('pc').textContent='The line is complete. Well done!';setTimeout(()=>go('watch'),900)}else $('pc').textContent=`Keep going: ${Math.round(100*idx/(pts.length-1))}% of the line`}};
+  const redraw=()=>{if(last)paint(...last)};
+  const wrapBuild=()=>{const r=cv.getBoundingClientRect(),s=Math.min(r.width/(2*m+2),r.height/(2*n+2)),ox=(r.width-2*m*s)/2,oy=(r.height-2*n*s)/2;last=[s,([a,b])=>[ox+a*s,oy+b*s]];build()};
+  cv.onpointerdown=e=>{drawing=true;try{cv.setPointerCapture(e.pointerId)}catch(_){}move(e)};
+  cv.onpointermove=move;cv.onpointerup=cv.onpointercancel=()=>{drawing=false};
+  ro=new ResizeObserver(wrapBuild);ro.observe(cv);
+  window.__sona={get pts(){return pts},get idx(){return idx}};
+}
+
+fetch('story.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(s=>{CH=s.chapters;cid=CH[Q.get('ch')]?Q.get('ch'):s.start;c=Object.assign({},CH[cid]);const nn=parseInt(Q.get('n'),10);if(nn>0&&nn<20)c.n=nn;render()}).catch(()=>ERR('Could not load the story. Upload story.json next to this page.'));
+}
+</script>
+</body>
+</html>
